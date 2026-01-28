@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İlaç Dolabı Yönetim Sistemi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="page-header">
+            <div
+                style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: var(--spacing-lg);">
+                <div>
+                    <h1 class="page-title">💊 İlaç Dolabı Yönetim Sistemi</h1>
+                    <p class="page-subtitle">Revir ilaç stoklarını kolayca yönetin</p>
+                </div>
+                <button id="logoutBtn" class="btn btn-secondary">
+                    🚪 Çıkış Yap
+                </button>
+            </div>
+
+            <div class="header-actions">
+                <div class="file-upload">
+                    <input type="file" id="excelUpload" accept=".xlsx,.xls">
+                    <label for="excelUpload" class="file-upload-label">
+                        📤 Excel Yükle
+                    </label>
+                </div>
+                <button id="addMedicineBtn" class="btn btn-success">
+                    ➕ Yeni İlaç Ekle
+                </button>
+                <button id="exportExcelBtn" class="btn btn-primary">
+                    📥 Excel'e Aktar
+                </button>
+                <button id="runCheckBtn" class="btn btn-warning">
+                    🔍 Manuel Kontrol Çalıştır
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Stats -->
+        <div class="stats-grid">
+            <div class="stat-card info">
+                <div class="stat-label">Toplam İlaç Sayısı</div>
+                <div class="stat-value" id="totalMedicines">0</div>
+                <div class="stat-description">Kayıtlı farklı ilaç</div>
+            </div>
+
+            <div class="stat-card success">
+                <div class="stat-value" id="totalPills">0</div>
+                <div class="stat-label">Toplam Adet</div>
+                <div class="stat-description">Kullanılabilir ilaç adedi</div>
+            </div>
+
+            <div class="stat-card warning">
+                <div class="stat-value" id="expiringSoon">0</div>
+                <div class="stat-label">SKT Yaklaşıyor</div>
+                <div class="stat-description">30 gün içinde dolacak</div>
+            </div>
+
+            <div class="stat-card danger">
+                <div class="stat-value" id="criticalStock">0</div>
+                <div class="stat-label">Kritik Stok</div>
+                <div class="stat-description">1 kutu veya daha az</div>
+            </div>
+
+            <div class="stat-card" style="background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%);">
+                <div class="stat-value" id="outOfStock">0</div>
+                <div class="stat-label">Tükendi</div>
+                <div class="stat-description">0 adet kalmış</div>
+            </div>
+        </div>
+
+        <!-- Notifications -->
+        <div id="notificationsContainer" class="card hidden" style="margin-bottom: var(--spacing-xl);">
+            <div class="card-header">
+                <h3 class="card-title">🔔 Bildirimler</h3>
+                <button id="markAllReadBtn" class="btn btn-sm btn-secondary">
+                    Tümünü Okundu İşaretle
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="notificationsList"></div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">İlaç Listesi</h3>
+            </div>
+
+            <div class="card-body">
+                <!-- Controls -->
+                <div class="controls">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="İlaç adı ara...">
+                    </div>
+
+                    <div class="filter-group">
+                        <button class="filter-btn active" data-filter="all">
+                            Tümü
+                        </button>
+                        <button class="filter-btn" data-filter="normal">
+                            Normal
+                        </button>
+                        <button class="filter-btn" data-filter="expiring_soon">
+                            SKT Yaklaşıyor
+                        </button>
+                        <button class="filter-btn" data-filter="critical_stock">
+                            Kritik Stok
+                        </button>
+                        <button class="filter-btn" data-filter="out_of_stock">
+                            Tükendi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="table-container">
+                    <table id="medicinesTable">
+                        <thead>
+                            <tr>
+                                <th>İlaç Adı</th>
+                                <th>Kutu Sayısı</th>
+                                <th>Kutu İçi</th>
+                                <th>Toplam Adet</th>
+                                <th>Son Kullanma Tarihi</th>
+                                <th>Durum</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicinesTableBody">
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <div class="empty-state-icon">💊</div>
+                                        <h4 class="empty-state-title">Henüz ilaç eklenmedi</h4>
+                                        <p class="empty-state-description">Excel dosyası yükleyerek veya manuel olarak
+                                            ilaç ekleyebilirsiniz</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" title="Tema Değiştir">
+        🌙
+    </button>
+
+    <!-- Add Medicine Modal -->
+    <div id="addMedicineModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Yeni İlaç Ekle</h3>
+                <button class="modal-close" onclick="closeAddMedicineModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="addMedicineForm">
+                    <div class="form-group">
+                        <label for="medicineName" class="form-label">İlaç Adı *</label>
+                        <input type="text" id="medicineName" class="form-input" placeholder="Örn: Parasetamol" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="boxCount" class="form-label">Kutu Adeti *</label>
+                        <input type="number" id="boxCount" class="form-input" placeholder="Örn: 5" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pillsPerBox" class="form-label">Kutudaki İlaç Sayısı *</label>
+                        <input type="number" id="pillsPerBox" class="form-input" placeholder="Örn: 20" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expirationDate" class="form-label">Son Kullanma Tarihi *</label>
+                        <input type="date" id="expirationDate" class="form-input" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeAddMedicineModal()">
+                    İptal
+                </button>
+                <button type="submit" form="addMedicineForm" class="btn btn-success">
+                    İlaç Ekle
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dispense Medicine Modal -->
+    <div id="dispenseMedicineModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">İlaç Ver</h3>
+                <button class="modal-close" onclick="closeDispenseMedicineModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="dispenseMedicineName"
+                    style="font-size: 1.125rem; font-weight: 600; margin-bottom: var(--spacing-lg);"></p>
+                <p style="color: var(--text-secondary);">
+                    Bu işlem ile ilacın deposundan <strong>1 adet</strong> düşülecektir.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeDispenseMedicineModal()">
+                    İptal
+                </button>
+                <button type="button" id="confirmDispenseBtn" class="btn btn-primary">
+                    İlaç Ver
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+
+</html>
